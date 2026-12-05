@@ -13,9 +13,9 @@
                                                     --bg-color: #000432;
                                                                                             --cell-bg: #000432;
                                                     --text-white: #FFFFFF;
-                                                    --ring-red: #FF3333;
-                                                    --ring-green: #00E676;
-                                                    --ring-yellow: #FFD600;
+                                                                                                        --ring-red: #FF0000;
+                                                                                                        --ring-green: #00FF00;
+                                                                                                        --ring-yellow: #FFD600;
                                                                     --cell-hi: #050a5a;
                                                                     --neo-dark: rgba(0, 0, 14, 0.9);
                                                                     --neo-light: rgba(90, 110, 255, 0.32);
@@ -36,15 +36,15 @@
                                                                         position: relative; cursor: pointer; overflow: visible; border: none; color: var(--text-white);
                                                                         font-weight: 700; text-align: center; font-size: clamp(10px, 2vw, 16px); outline: none; padding: 0;
                                                                         user-select: none; -webkit-user-select: none; border-radius: 12px;
-                                                                        box-shadow: 0 0 0 5px var(--ring-red), var(--neo-out);
-                                                                                                                                                background-image: linear-gradient(145deg, var(--cell-hi), var(--cell-bg));
+                                                                                                                                                box-shadow: 0 0 0 5px var(--ring-red), 0 0 14px var(--ring-red), var(--neo-out);
+                                                                                                                                                                                                                        background-image: linear-gradient(145deg, var(--cell-hi), var(--cell-bg));
                                                                         text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
                                                                     }
                                                 .content-wrapper { pointer-events: none; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: 10px; overflow: hidden; position: relative; }
                                                 .content-wrapper::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 2px 2px 4px rgba(255,255,255,0.14), inset -3px -3px 6px rgba(0,0,20,0.24); }
                                                 .content-wrapper img { width: 100%; height: 100%; object-fit: cover; }
                                 
-                                                .grid-item.completed { box-shadow: 0 0 0 5px var(--ring-green), var(--neo-out); background-color: var(--cell-bg); z-index: auto; animation: none; transform: scale(1); }
+                                                .grid-item.completed { box-shadow: 0 0 0 5px var(--ring-green), 0 0 14px var(--ring-green), var(--neo-out); background-color: var(--cell-bg); z-index: auto; animation: none; transform: scale(1); }
                                                 .grid-item.completed::after { display: none; }
                                                 .grid-item.swap-source { outline: none !important; box-shadow: 0 0 0 5px var(--ring-yellow), var(--neo-out) !important; animation: none !important; transform: scale(1) !important; z-index: 3; }
 
