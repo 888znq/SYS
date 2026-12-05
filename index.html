@@ -28,7 +28,7 @@
                     .dynamic-grid { display: grid; gap: 16px; background-color: transparent; }
             
                     .grid-item {
-                                                                                            background-color: var(--cell-bg); aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+                                                                                            background-color: var(--cell-bg); display: flex; flex-direction: column; align-items: center; justify-content: center;
                                                                                             position: relative; cursor: pointer; overflow: visible; border: none; color: var(--text-white);
                                                                                             font-weight: 700; text-align: center; font-size: clamp(10px, 2vw, 16px); outline: none; padding: 0;
                                                                                             user-select: none; -webkit-user-select: none; border-radius: 12px;
@@ -36,7 +36,7 @@
                                                                                                                                                                                                                                                                                                                     background-image: none;
                                                                                                                                                                                                                                                                                                                     text-shadow: none;
                                                                                                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                                                                            .content-wrapper { pointer-events: none; width: 100%; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px 10px 0 0; overflow: hidden; position: relative; }
+                                                                                                                                                                                                                                                                                            .content-wrapper { pointer-events: none; width: 100%; aspect-ratio: 1 / 1; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px 10px 0 0; overflow: hidden; position: relative; }
                                                                                                                                                                                                                                                                                                                                                                                                 .content-wrapper::after { display: none; }
                                                                                                                                                                                                                                                                                                                                                                                                 .content-wrapper img { width: 100%; height: 100%; object-fit: cover; }
                                                                                                                                                                                                                                                         
@@ -405,18 +405,20 @@
                         else container.classList.add('grid-unlocked');
         
                         var mainDisplayHeight = window.innerHeight;
-                                                        var mainDisplayWidth = window.innerWidth;
-                                                        var gap = 16;
-                                                        var totalCols = Math.max(config.cols, FIXED_COLS);
-                                                                                                var maxCellW = ((mainDisplayWidth - 60) - (totalCols - 1) * gap) / totalCols;
-                                        var extraGap = config.rows > 2 ? LAST_ROW_GAP : 0;
-                                                                                var maxCellH = ((mainDisplayHeight - 110 - extraGap) - (config.rows - 1) * gap) / config.rows;
-                        var cellSize = Math.floor(Math.min(maxCellW, maxCellH));
-        
-                        container.style.width = `${(cellSize * totalCols) + ((totalCols - 1) * gap)}px`;
-                        container.style.height = `${(cellSize * config.rows) + ((config.rows - 1) * gap) + extraGap}px`;
-                        container.style.gridTemplateColumns = `repeat(${totalCols}, ${cellSize}px)`;
-                        container.style.gridTemplateRows = `repeat(${config.rows}, ${cellSize}px)`;
+                                                                                var mainDisplayWidth = window.innerWidth;
+                                                                                var gap = 16;
+                                                                                var barH = 20;
+                                                                                var totalCols = Math.max(config.cols, FIXED_COLS);
+                                                                                                                        var maxCellW = ((mainDisplayWidth - 60) - (totalCols - 1) * gap) / totalCols;
+                                                                var extraGap = config.rows > 2 ? LAST_ROW_GAP : 0;
+                                                                                                        var maxCellH = ((mainDisplayHeight - 110 - extraGap) - (config.rows - 1) * gap - (config.rows * barH)) / config.rows;
+                                                var cellSize = Math.floor(Math.min(maxCellW, maxCellH));
+                                                var rowH = cellSize + barH;
+                                
+                                                container.style.width = `${(cellSize * totalCols) + ((totalCols - 1) * gap)}px`;
+                                                container.style.height = `${(rowH * config.rows) + ((config.rows - 1) * gap) + extraGap}px`;
+                                                container.style.gridTemplateColumns = `repeat(${totalCols}, ${cellSize}px)`;
+                                                container.style.gridTemplateRows = `repeat(${config.rows}, ${rowH}px)`;
                                                 container.style.alignContent = 'start';
                                                                         var cellPlan = [];
                                                                         var regRows = Math.max(0, config.rows - 2);
@@ -438,13 +440,13 @@
                                                 toggleBtn.style.top = `${gridRect.bottom + 20}px`;
                                                 toggleBtn.style.left = `${gridRect.left + gridRect.width / 2}px`;
                                                                         var ctrlRows = Math.max(0, config.rows - 2);
-                                                                        var ctrlTop = ctrlRows > 0 ? gridRect.top + (ctrlRows * cellSize) + ((ctrlRows - 1) * gap) + ((gap + extraGap) / 2) - 13 : gridRect.top - 30;
-                                                                        ctrlBottom.style.bottom = 'auto';
-                                                                        ctrlBottom.style.flexDirection = 'row';
-                                                                        ctrlBottom.style.top = `${ctrlTop}px`;
-                                                                        ctrlBottom.style.left = `${gridRect.left + gridRect.width / 2}px`;
-                                                                                                var regH = ctrlRows > 0 ? (ctrlRows * cellSize) + ((ctrlRows - 1) * gap) : gridRect.height;
-                                                                                                ctrlCol.style.top = `${gridRect.top + regH / 2}px`;
+                                                                                                                                                var ctrlTop = ctrlRows > 0 ? gridRect.top + (ctrlRows * rowH) + ((ctrlRows - 1) * gap) + ((gap + extraGap) / 2) - 13 : gridRect.top - 30;
+                                                                                                                                                ctrlBottom.style.bottom = 'auto';
+                                                                                                                                                ctrlBottom.style.flexDirection = 'row';
+                                                                                                                                                ctrlBottom.style.top = `${ctrlTop}px`;
+                                                                                                                                                ctrlBottom.style.left = `${gridRect.left + gridRect.width / 2}px`;
+                                                                                                                                                                        var regH = ctrlRows > 0 ? (ctrlRows * rowH) + ((ctrlRows - 1) * gap) : gridRect.height;
+                                                                                                                                                                        ctrlCol.style.top = `${gridRect.top + regH / 2}px`;
                                                 container.innerHTML = '';
                                         for (var i = 0; i < cellPlan.length; i++) {
                                             createCell(cellPlan[i].id, container, cellSize);
