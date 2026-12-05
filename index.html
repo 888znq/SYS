@@ -4,23 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>System 1</title>
-                <meta name="theme-color" content="#E6E0F5">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-            :root {
-                                        --bg-color: #E6E0F5;
-                                        --cell-bg: #E6E0F5;
-                                        --text-white: #231942;
-                                        --ring-red: #FF1744;
-                                        --ring-green: #00C853;
-                                        --ring-yellow: #FFD600;
-                                        --cell-hi: #F6F3FF;
-                                        --neo-dark: rgba(98, 80, 145, 0.58);
-                                        --neo-light: rgba(255, 255, 255, 0.96);
-                                        --neo-out: 10px 10px 18px 2px var(--neo-dark), 4px 4px 8px rgba(72, 54, 120, 0.35), -7px -7px 16px var(--neo-light);
-                                    }
+                    <meta name="theme-color" content="#161422">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;600;700&display=swap" rel="stylesheet">
+        <style>
+                :root {
+                                            --bg-color: #161422;
+                                            --cell-bg: #1E1B2E;
+                                            --text-white: #EAE6F8;
+                                            --ring-red: #FF3B5C;
+                                            --ring-green: #00E676;
+                                            --ring-yellow: #FFD600;
+                                            --cell-hi: #28243D;
+                                            --neo-dark: rgba(5, 4, 10, 0.78);
+                                            --neo-light: rgba(130, 115, 185, 0.14);
+                                            --neo-out: 8px 8px 16px 2px var(--neo-dark), 3px 3px 6px rgba(0, 0, 0, 0.5), -5px -5px 14px var(--neo-light);
+                                        }
             * { margin: 0; padding: 0; box-sizing: border-box; }
             body {
                         background-color: var(--bg-color); color: var(--text-white); height: 100vh; width: 100vw;
@@ -41,19 +41,19 @@
                                                                                                                                                 text-shadow: none;
                                                                                                                                             }
                                                                                                                         .content-wrapper { pointer-events: none; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: 10px; overflow: hidden; position: relative; }
-                                                                                                                        .content-wrapper::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 2px 2px 5px rgba(255,255,255,0.8), inset -2px -2px 5px rgba(98,80,145,0.22); }
-                                                                                                                        .content-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+                                                                                                                                                                                                                                                .content-wrapper::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 2px 2px 5px rgba(255,255,255,0.08), inset -2px -2px 5px rgba(0,0,0,0.45); }
+                                                                                                                                                                                                                                                .content-wrapper img { width: 100%; height: 100%; object-fit: cover; }
                                                                                                         
                                                                                                                         .grid-item.completed { box-shadow: 0 0 0 4px var(--ring-green), var(--neo-out); background-color: var(--cell-bg); z-index: auto; animation: none; transform: scale(1); }
                                                 .grid-item.completed::after { display: none; }
                                                 .grid-item.swap-source { outline: none !important; box-shadow: 0 0 0 5px var(--ring-yellow), var(--neo-out) !important; animation: none !important; transform: scale(1) !important; z-index: 3; }
 
         .ctrl-btn {
-                    background: var(--bg-color); border: 1px solid rgba(30,36,51,0.25); color: var(--text-white); cursor: pointer;
-                    display: flex; align-items: center; justify-content: center; font-weight: bold;
-                    transition: 0.2s; font-size: 0.6rem; text-transform: uppercase; border-radius: 4px;
-                    box-shadow: 3px 3px 6px var(--neo-dark), -3px -3px 6px var(--neo-light);
-                }
+                            background: var(--cell-bg); border: 1px solid rgba(234,230,248,0.18); color: var(--text-white); cursor: pointer;
+                            display: flex; align-items: center; justify-content: center; font-weight: bold;
+                            transition: 0.2s; font-size: 0.6rem; text-transform: uppercase; border-radius: 4px;
+                            box-shadow: 3px 3px 6px var(--neo-dark), -3px -3px 6px var(--neo-light);
+                        }
                 .ctrl-btn:hover { background: var(--text-white); color: var(--bg-color); }
                 .lock-btn { position: absolute; top: 12px; left: 12px; padding: 6px 14px; z-index: 30; border-radius: 20px; font-size: 0.65rem; letter-spacing: 0.05em; }
                         .lock-btn.locked { background: var(--ring-red); color: white; border-color: var(--ring-red); }
@@ -70,11 +70,11 @@
         .action-overlay { display: none; }
         .grid-unlocked .grid-item .action-overlay { display: block; }
         .cell-btn {
-            position: absolute; background: rgba(0, 4, 50, 0.85); border: 1px solid #00ffff;
-            border-radius: 3px; width: 20px; height: 20px; display: flex; align-items: center;
-            justify-content: center; cursor: pointer; font-size: 10px; color: white;
-            opacity: 0.5; transition: 0.2s; z-index: 5;
-        }
+                    position: absolute; background: rgba(22, 20, 34, 0.88); border: 1px solid #7C6FF6;
+                    border-radius: 3px; width: 20px; height: 20px; display: flex; align-items: center;
+                    justify-content: center; cursor: pointer; font-size: 10px; color: #EAE6F8;
+                    opacity: 0.5; transition: 0.2s; z-index: 5;
+                }
         .grid-unlocked .grid-item:hover .cell-btn { opacity: 1; transform: scale(1.1); }
         .btn-swap { top: 2px; left: 2px; }
                         .btn-clear { top: 2px; right: 2px; border-color: #FF4444; }
@@ -82,18 +82,18 @@
                 .btn-upload { bottom: 2px; right: 2px; }
                 .btn-badge { top: 2px; left: 50%; margin-left: -10px; border-color: #FFD600; }
                 .cell-badge {
-                    position: absolute; top: -10px; right: -10px; width: 26px; height: 26px;
-                    border-radius: 50%; background: #FFD600; color: #000432;
-                    display: flex; align-items: center; justify-content: center;
-                    font-size: 14px; font-weight: 700; line-height: 1;
-                    box-shadow: 0 0 0 2px #000432; z-index: 6; pointer-events: none;
-                }
+                                    position: absolute; top: -10px; right: -10px; width: 26px; height: 26px;
+                                    border-radius: 50%; background: #FFD600; color: #161422;
+                                    display: flex; align-items: center; justify-content: center;
+                                    font-size: 14px; font-weight: 700; line-height: 1;
+                                    box-shadow: 0 0 0 2px #161422; z-index: 6; pointer-events: none;
+                                }
                         
                                 .uploading-overlay {
-            position: absolute; inset: 0; background: rgba(0, 4, 50, 0.8);
-            display: flex; align-items: center; justify-content: center;
-            color: #00ffff; font-size: 0.7rem; font-weight: bold; z-index: 10;
-        }
+                                            position: absolute; inset: 0; background: rgba(22, 20, 34, 0.85);
+                                            display: flex; align-items: center; justify-content: center;
+                                            color: #A79BFF; font-size: 0.7rem; font-weight: bold; z-index: 10;
+                                        }
     </style>
 </head>
 <body>
@@ -221,8 +221,8 @@
                                 const POS_REF = 300;
         
                 const posOverlay = document.createElement('div');
-                posOverlay.id = 'pos-overlay';
-                posOverlay.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,4,50,0.92);z-index:100;flex-direction:column;align-items:center;justify-content:center;gap:14px;';
+                                posOverlay.id = 'pos-overlay';
+                                posOverlay.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(14,12,22,0.92);z-index:100;flex-direction:column;align-items:center;justify-content:center;gap:14px;';
                 posOverlay.innerHTML = `
                     <div id="pos-box" style="width:300px;height:300px;background:#fff;border:1px solid rgba(0,0,0,0.2);overflow:hidden;position:relative;cursor:grab;border-radius:12px;">
                         <img id="pos-img" draggable="false" style="position:absolute;left:50%;top:50%;user-select:none;">
@@ -268,11 +268,11 @@
                 };
 
         const textOverlay = document.createElement('div');
-                textOverlay.id = 'text-overlay';
-                textOverlay.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,4,50,0.92);z-index:110;flex-direction:column;align-items:center;justify-content:center;gap:14px;';
-                textOverlay.innerHTML = `
-                    <div style="color:#fff;font-size:0.8rem;font-weight:600;">Enter text or image URL</div>
-                    <input id="text-input-field" type="text" style="width:280px;padding:10px;border-radius:8px;border:1px solid #00ffff;background:#000432;color:#fff;font-family:'Lexend Deca',sans-serif;">
+                        textOverlay.id = 'text-overlay';
+                        textOverlay.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(14,12,22,0.92);z-index:110;flex-direction:column;align-items:center;justify-content:center;gap:14px;';
+                        textOverlay.innerHTML = `
+                            <div style="color:#EAE6F8;font-size:0.8rem;font-weight:600;">Enter text or image URL</div>
+                            <input id="text-input-field" type="text" style="width:280px;padding:10px;border-radius:8px;border:1px solid #7C6FF6;background:#1E1B2E;color:#EAE6F8;font-family:'Lexend Deca',sans-serif;">
                     <div style="display:flex;gap:10px;">
                         <button id="text-input-cancel" class="ctrl-btn" style="padding:8px 18px;">Cancel</button>
                         <button id="text-input-save" class="ctrl-btn" style="padding:8px 18px;">Save</button>
@@ -301,12 +301,12 @@
                 textInputField.addEventListener('keydown', (e) => { if (e.key === 'Enter') closeTextInput(true); if (e.key === 'Escape') closeTextInput(false); });
         
                 function showToast(msg) {
-                                    var toast = document.createElement('div');
-                                    toast.innerText = msg;
-                                    toast.style.cssText = 'position:fixed;bottom:60px;left:50%;transform:translateX(-50%);background:rgba(0,4,50,0.95);border:1px solid #FF4444;color:#fff;padding:10px 18px;border-radius:8px;font-size:0.75rem;z-index:120;';
-                                    document.body.appendChild(toast);
-                                    setTimeout(() => toast.remove(), 2500);
-                                }
+                                                    var toast = document.createElement('div');
+                                                    toast.innerText = msg;
+                                                    toast.style.cssText = 'position:fixed;bottom:60px;left:50%;transform:translateX(-50%);background:rgba(22,20,34,0.96);border:1px solid #FF3B5C;color:#EAE6F8;padding:10px 18px;border-radius:8px;font-size:0.75rem;z-index:120;';
+                                                    document.body.appendChild(toast);
+                                                    setTimeout(() => toast.remove(), 2500);
+                                                }
         
                 window.changeSize = (type, delta) => {
                                     if (lockedState) return;
