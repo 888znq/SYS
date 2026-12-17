@@ -97,6 +97,592 @@
         <button class="ctrl-btn lock-btn unlocked" id="lock-system" onclick="toggleLock()">Unlock</button>
         <button class="ctrl-btn lock-btn last-toggle-btn" id="toggle-last-rows" onclick="toggleLastRows()" aria-label="Reset last 2 rows"><svg viewBox="0 0 40 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10C16 4 6 4 6 10C6 16 16 16 20 10C24 4 34 4 34 10C34 16 24 16 20 10Z"/></svg></button>
                 <div id="grid-system" class="dynamic-grid"></div>
+                <button class="ctrl-btn lock-btn" id="toggle-organiser" onclick="toggleOrganiser()" aria-pressed="false" style="left:auto;right:12px;z-index:95;">Organiser</button>
+                <div id="organiser-view" style="display:none;position:fixed;inset:0;padding-top:48px;background:#000432;z-index:90;">
+                    <iframe id="organiser-frame" title="Organiser" style="display:block;width:100%;height:100%;border:0;"></iframe>
+                </div>
+                <script type="text/plain" id="organiser-src">
+                <!DOCTYPE html>
+                <html lang="en">
+                <head>
+                <meta charset="utf-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+                <title>Blank App</title>
+                <link rel="preconnect" href="https://fonts.googleapis.com">
+                <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+                <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+                <style>
+                html, body, #app, #app *, .viewer, .viewer * { font-family: "Roboto Mono", ui-monospace, Menlo, Consolas, monospace !important; }
+                </style>
+                <style>
+                :root { --bg: #000432; --border: #ffffff; box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+                *, *::before, *::after { box-sizing: border-box; }
+                html, body { height: 100%; margin: 0; padding: 0; background: var(--bg); }
+                body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 10; }
+                #app { width: 100%; height: 100%; border: 2px solid var(--border); background: var(--bg); }
+                #app { display: flex; flex-direction: column; overflow: hidden; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+                #app input, #app textarea { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.4); border-radius: 6px; padding: 8px 10px; font: inherit; }
+                #app input:focus, #app textarea:focus { outline: 2px solid #fff; outline-offset: 1px; }
+                #app button { background: transparent; color: #fff; border: 1px solid #fff; border-radius: 6px; padding: 8px 12px; font: inherit; cursor: pointer; }
+                #app button:hover { background: #fff; color: #000432; }
+                #app button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+                .addbar { display: flex; gap: 8px; padding: 12px; border-top: 1px solid rgba(255,255,255,0.25); }
+                .addbar input { flex: 1; min-width: 0; }
+                #sections { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+                .section { border: 1px solid rgba(255,255,255,0.4); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; overflow-x: auto; }
+                .section-head { display: contents; }
+                .section-head input { order: 1; flex: 0 0 160px; min-width: 0; font-weight: 700; font-size: 1.05rem; }
+                .s-del { order: 6; flex: none; white-space: nowrap; }
+                .section textarea { order: 2; flex: 1 1 180px; min-width: 120px; height: 40px; min-height: 40px; resize: vertical; }
+                .s-email, .s-mobile { order: 2; flex: 0 1 200px; min-width: 120px; }
+                .files { order: 3; flex: 2 1 260px; min-width: 0; display: flex; flex-direction: row; align-items: center; gap: 6px; overflow-x: auto; }
+                .file { flex: none; }
+                .file { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; }
+                .file a { flex: none; max-width: 140px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+                .file small { opacity: 0.7; flex: none; }
+                .file { flex-wrap: nowrap; }
+                .file button { flex: none; white-space: nowrap; padding: 6px 10px; }
+                .file .file-rename { flex: 1; min-width: 0; }
+                .file-actions { display: contents; }
+                .files { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.4) transparent; }
+                .file { padding: 3px 6px; gap: 4px; }
+                .file small { display: none; }
+                .file a { max-width: 110px; }
+                .file .icon-btn { padding: 3px; border: none; line-height: 0; }
+                .file .icon-btn svg { width: 14px; height: 14px; }
+                .file .icon-btn { display: none; }
+                .section.editing .file .icon-btn { display: inline-block; }
+                .file .file-rename { flex: none; width: 140px; }
+                .s-del { display: none; }
+                .section.editing .s-del { display: inline-block; }
+                .s-add-file { order: 4; flex: none; white-space: nowrap; }
+                .s-status:empty { display: none; }
+                .s-add-file { display: none; }
+                .section.editing .s-add-file { display: inline-block; }
+                .s-edit { order: 7; flex: none; padding: 5px 7px; line-height: 0; }
+                .section.editing .s-edit { background: #fff; color: #000432; }
+                .s-lock { order: 6; flex: none; white-space: nowrap; display: none; }
+                .section.editing .s-lock { display: inline-block; }
+                .s-details { order: 2; flex: 1 1 180px; min-width: 120px; height: 40px; min-height: 40px; overflow-y: auto; resize: vertical; white-space: pre-wrap; word-break: break-word; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.4); border-radius: 6px; padding: 8px 10px; font: inherit; line-height: 1.3; }
+                .s-details:focus { outline: 2px solid #fff; outline-offset: 1px; }
+                .s-details:empty::before { content: attr(data-ph); opacity: 0.5; }
+                .s-details .g { color: #4ade80; }
+                .s-col { order: 2; }
+                .file .s-col { order: 0; }
+                .s-edit { display: inline-block; }
+                #app .s-edit { width: 30px; height: 30px; padding: 0; }
+                #app .s-add-file, #app .s-lock, #app .s-del { font-size: 0; width: 30px; height: 30px; padding: 0; position: relative; }
+                .s-add-file::before, .s-lock::before, .s-del::before { content: ""; position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; background: currentColor; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; }
+                .s-add-file::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E"); }
+                .s-lock::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 7.5-1.5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 7.5-1.5'/%3E%3C/svg%3E"); }
+                .section.locked .s-lock::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E"); }
+                .s-del::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6'/%3E%3C/svg%3E"); }
+                #app .section.locked .s-lock { color: #4ade80; border-color: #4ade80; }
+                #app .s-del.armed { background: #ff5a5a; border-color: #ff5a5a; color: #fff; }
+                .section.editing .s-add-file, .section.editing .s-del, .section.editing .s-lock { display: inline-block; }
+                .section-head .s-col { order: 1; }
+                #app .s-col { display: none; flex: none; width: 14px; height: 14px; min-width: 14px; padding: 0; border-radius: 50%; }
+                .cell { position: relative; display: flex; flex: none; order: 2; }
+                .cell.c-title { order: 1; }
+                #app .cell .s-col { display: block; position: absolute; top: 50%; right: 7px; transform: translateY(-50%); width: 9px; height: 9px; min-width: 9px; padding: 0; z-index: 2; }
+                #app .cell .s-col::after, #app .file .s-col::after { content: ""; position: absolute; inset: -9px; }
+                #app .cell input, #app .cell .s-details { padding-right: 22px; }
+                #app .file .s-col { display: inline-block; position: relative; width: 9px; height: 9px; min-width: 9px; }
+                #app #sections { gap: 0; padding: 0; }
+                #app .section { border: 0; border-bottom: 1px solid rgba(255,255,255,0.4); border-radius: 0; padding: 6px 12px; }
+                #app .s-title[data-c="g"], #app .s-details[data-c="g"], #app .s-email[data-c="g"], #app .s-mobile[data-c="g"], #app .file:has(a[data-c="g"]) { border-color: #4ade80; }
+                #app .s-title[data-c="r"], #app .s-details[data-c="r"], #app .s-email[data-c="r"], #app .s-mobile[data-c="r"], #app .file:has(a[data-c="r"]) { border-color: #ff5a5a; }
+                #app .s-col[data-c="g"] { background: #4ade80; border-color: #4ade80; }
+                #app .s-col[data-c="r"] { background: #ff5a5a; border-color: #ff5a5a; }
+                #app [data-c="g"] { color: #4ade80; }
+                #app [data-c="r"] { color: #ff5a5a; }
+                .s-status { order: 5; flex: none; white-space: nowrap; opacity: 0.8; font-size: 0.85rem; }
+                .s-hard { order: 3; flex: none; white-space: nowrap; }
+                .soft { order: 3; flex: 1 1 0; min-width: 120px; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+                .soft-h { font-size: 0.65rem; line-height: 1; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.7; white-space: nowrap; }
+                #app .soft .files { order: 0; flex: none; width: 100%; min-width: 0; }
+                #app .soft { position: relative; border: 1px solid #ff5a5a; border-radius: 6px; padding: 4px 24px 4px 8px; }
+                #app .soft[data-c="g"] { border-color: #4ade80; }
+                #app .soft[data-c="r"] { border-color: #ff5a5a; }
+                #app .soft > .s-col { display: block; position: absolute; top: 50%; right: 7px; transform: translateY(-50%); width: 9px; height: 9px; min-width: 9px; padding: 0; z-index: 2; }
+                #app .soft > .s-col::after { content: ""; position: absolute; inset: -9px; }
+                #app .soft .soft-h { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+                #app .soft .s-add-file { order: 0; width: 18px; height: 18px; padding: 0; }
+                #app .soft .s-add-file::before { width: 12px; height: 12px; }
+                #app .soft { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; height: 38px; padding: 0 24px 0 10px; }
+                #app .soft .soft-h { flex: none; font-size: 1rem; line-height: 1; letter-spacing: 0; text-transform: none; opacity: 0.6; justify-content: flex-start; }
+                #app .soft .files { flex: 1 1 0; width: auto; min-width: 0; }
+                #app .soft .s-edit { display: none !important; }
+                #app .file .icon-btn { padding: 2px; border: none; line-height: 0; }
+                #app .soft .file { height: 28px; padding: 0 6px; align-items: center; }
+                #app .soft .files { overflow-y: hidden; align-items: center; }
+                #app .soft .soft-h { order: 8; margin-left: auto; }
+                #app .s-del { display: none; order: 9; margin-left: auto; flex: none; }
+                #app.del-mode .s-del { display: inline-block; }
+                #app #del-mode[aria-pressed="true"] { background: #ff5a5a; border-color: #ff5a5a; color: #fff; }
+                #app #sections { padding: 6px; gap: 0; }
+                #app .section { border: 0; padding: 0; gap: 0; border-radius: 0; }
+                #app .section ~ .section { margin-top: -1px; }
+                #app .cell:not(.c-title), #app .soft, #app .s-hard { margin-left: -1px; }
+                #app .cell input, #app .c-details .s-details, #app .soft, #app .s-hard { border-radius: 0; }
+                #app .cell input, #app .soft, #app .s-hard { height: 40px; }
+                #app .s-hard { justify-content: flex-start; }
+                #app .cell input, #app .c-details .s-details, #app .soft, #app .s-hard, #app .s-hard.on, #app .file { border-color: rgba(255,255,255,0.3) !important; }
+                #app { border: 0; }
+                #app #sections { padding: 0; }
+                #app .section { width: 100%; }
+                #app .cell .s-title { flex: 0 0 240px; width: 240px; min-width: 240px; }
+                #app .cell::before, #app .soft::before { content: ""; position: absolute; top: 0; bottom: 0; right: 22px; width: 1px; background: rgba(255,255,255,0.3); pointer-events: none; z-index: 1; }
+                #app .s-hard::before { content: ""; order: 1; align-self: stretch; width: 1px; margin: -8px 0; background: rgba(255,255,255,0.3); }
+                #app .s-hard::after { order: 2; }
+                #app .cell::before, #app .soft::before { right: 18px; }
+                #app .cell .s-col, #app .soft > .s-col { right: 5px; }
+                #app .cell input, #app .c-details .s-details { padding-right: 18px !important; }
+                #app .soft { padding-right: 20px; }
+                #app .s-hard { gap: 6px; padding-right: 8px; }
+                #app .cell::before, #app .soft::before { right: 16px !important; }
+                #app .cell .s-col, #app .soft > .s-col { right: 4px !important; }
+                #app .cell input, #app .c-details .s-details { padding-right: 20px !important; }
+                #app .soft { padding-right: 20px !important; }
+                #app .s-hard { gap: 6px !important; padding: 0 8px 0 10px !important; }
+                #app .s-hard::before { margin: 0 0 0 auto !important; height: 100%; }
+                #app .cell::before, #app .soft::before, #app .s-hard::before { display: none !important; }
+                #app .cell .s-col, #app .soft > .s-col, #app .file .s-col { background: transparent !important; border: 0 !important; border-radius: 0 !important; width: 14px; height: 14px; min-width: 14px; font-size: 0; line-height: 14px; }
+                #app .cell .s-col::before, #app .soft > .s-col::before, #app .file .s-col::before { content: "✕"; display: block; text-align: center; font-size: 13px; font-weight: 700; line-height: 14px; }
+                #app .cell .s-col[data-c="g"]::before, #app .soft > .s-col[data-c="g"]::before, #app .file .s-col[data-c="g"]::before { content: "✓"; }
+                #app .cell .s-col[data-c="g"], #app .soft > .s-col[data-c="g"], #app .file .s-col[data-c="g"] { color: #4ade80 !important; }
+                #app .cell .s-col[data-c="r"], #app .soft > .s-col[data-c="r"], #app .file .s-col[data-c="r"] { color: #ff5a5a !important; }
+                #app .s-hard::after { content: "✕"; width: auto; height: auto; border-radius: 0; background: none; font-weight: 700; line-height: 1; }
+                #app .s-hard::after { content: "✕" !important; width: auto !important; height: auto !important; min-width: 0 !important; border-radius: 0 !important; background: none !important; font-size: 13px !important; font-weight: 700 !important; line-height: 1 !important; }
+                #app .s-hard.on::after { content: "✓" !important; }
+                #app .c-details .s-details { flex: 0 0 320px; width: 320px; min-width: 320px; }
+                #app .soft .soft-h span { display: none; }
+                #app .soft .s-add-file, #app .soft .file .icon-btn[title="Remove"] { display: inline-block; opacity: 0; pointer-events: none; }
+                #app .soft:hover .s-add-file, #app .soft:focus-within .s-add-file, #app .soft:hover .file .icon-btn[title="Remove"], #app .soft:focus-within .file .icon-btn[title="Remove"] { opacity: 1; pointer-events: auto; }
+                @media (hover: none) { #app .soft .s-add-file, #app .soft .file .icon-btn[title="Remove"] { opacity: 1; pointer-events: auto; } }
+                #app .soft .s-edit:hover { background: rgba(255,255,255,0.15); color: inherit; }
+                #app .section.editing .soft .s-edit { background: rgba(255,255,255,0.15); color: inherit; }
+                #app .file button[title="Rename"], #app .file button[title="Download"] { display: none !important; }
+                #app .s-hard { border-color: #ff5a5a; color: #ff5a5a; display: inline-flex; align-items: center; gap: 8px; }
+                #app .s-hard::after { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+                #app .s-details { height: 40px; overflow: hidden; resize: none; white-space: pre; text-overflow: ellipsis; }
+                #app .c-details .s-details { height: 40px; padding: 0 22px 0 10px; line-height: 38px; overflow: hidden; white-space: pre; text-overflow: ellipsis; resize: none; cursor: pointer; }
+                #app .c-details[data-more] .s-details { padding-right: 44px; }
+                #app .c-details[data-more]::after { content: attr(data-more); position: absolute; right: 22px; top: 50%; transform: translateY(-50%); font-size: 0.7rem; line-height: 1; padding: 2px 5px; border: 1px solid currentColor; border-radius: 8px; opacity: 0.8; pointer-events: none; z-index: 2; }
+                #app .c-details:focus-within::after { display: none; }
+                #app .c-details::after { display: none !important; }
+                #app .c-details[data-more] .s-details { padding-right: 22px; }
+                #app .c-details .s-details { text-overflow: clip; }
+                #app .c-details .s-details:focus { height: auto; min-height: 40px; max-height: 151px; padding: 7px 22px 7px 10px; line-height: 24px; overflow-x: auto; overflow-y: auto; white-space: pre; text-overflow: clip; cursor: text; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 23px, rgba(255,255,255,0.2) 23px, rgba(255,255,255,0.2) 24px); background-origin: content-box; background-clip: padding-box; background-attachment: local; }
+                #app .s-hard.on { color: #4ade80; }
+                #app .s-hard.on { border-color: #4ade80; }
+                .files { flex: 1 1 0; min-width: 120px; overflow-x: hidden; scrollbar-width: none; }
+                #app .files:hover, #app .files:focus-within { overflow-x: auto; }
+                .files .file a { max-width: 80px; }
+                #app .files:hover .file a { max-width: 140px; }
+                #app .s-details, #app .s-email, #app .s-mobile { flex: 0 0 200px; width: 200px; min-width: 200px; }
+                #app .s-hard:disabled { opacity: 0.6; cursor: default; }
+                .empty { opacity: 0.7; padding: 24px; text-align: center; }
+                .viewer { position: fixed; inset: 0; z-index: 200; background: rgba(0,4,50,0.95); display: flex; align-items: center; justify-content: center; padding: 16px; }
+                .viewer[hidden] { display: none; }
+                .viewer-img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; background: #fff; }
+                .viewer-close { position: absolute; top: 12px; right: 12px; background: transparent; color: #fff; border: 1px solid #fff; border-radius: 6px; padding: 8px 14px; font: inherit; cursor: pointer; }
+                .viewer-close:hover { background: #fff; color: #000432; }
+                </style>
+                </head>
+                <body>
+                <main id="app">
+                    <div id="sections"></div>
+                    <div class="addbar">
+                        <input id="new-header" type="text" placeholder="New header (e.g. Aadhar Card)" aria-label="New header">
+                        <button id="add-header" type="button">Add header</button>
+                        <button id="del-mode" type="button" title="Show / hide delete buttons" aria-label="Show or hide delete buttons" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+                    </div>
+                </main>
+                <script type="module">
+                import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+                import { getDatabase, ref as dbRef, set, push, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+                const IMGBB_API_KEY = "c6cb2a9badd0a53af93636523c72211e";
+                const firebaseConfig = {
+                    apiKey: "AIzaSyAYHA8Qw3Qw3Qzbyg8MtjrSKcJusNi4VaA6V4",
+                    authDomain: "system-data-bf026.firebaseapp.com",
+                    databaseURL: "https://system-data-bf026-default-rtdb.asia-southeast1.firebasedatabase.app",
+                    projectId: "system-data-bf026",
+                    storageBucket: "system-data-bf026.firebasestorage.app",
+                    messagingSenderId: "718302899022",
+                    appId: "1:718302899022:web:f1675dbcc293e138c68c1f"
+                };
+                const fbApp = initializeApp(firebaseConfig);
+                const db = getDatabase(fbApp);
+                const IMGBB_UPLOAD = `https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`;
+                const ROOT = "organiser";
+                
+                window.fileSync = {
+                    uploadFile: (file, folder, onProgress) => new Promise((resolve, reject) => {
+                        const metaRef = push(dbRef(db, `${ROOT}/files`));
+                        const id = metaRef.key;
+                        const form = new FormData();
+                        form.append("image", file);
+                        const xhr = new XMLHttpRequest();
+                        xhr.open("POST", IMGBB_UPLOAD);
+                        xhr.upload.onprogress = (e) => { if (onProgress && e.lengthComputable) onProgress(e.loaded / e.total); };
+                        xhr.onerror = () => reject(new Error("Network error during upload"));
+                        xhr.onload = async () => {
+                            try {
+                                const res = JSON.parse(xhr.responseText);
+                                if (!res.success) throw new Error("ImgBB upload failed");
+                                const url = res.data.url;
+                                const record = { id, name: file.name, size: file.size, type: file.type || "", url, path: "", folder: folder || "", created: Date.now() };
+                                await set(metaRef, record);
+                                resolve(record);
+                            } catch (err) { reject(err); }
+                        };
+                        xhr.send(form);
+                    }),
+                    listenFiles: (callback) => onValue(dbRef(db, `${ROOT}/files`), (snap) => {
+                        const data = snap.val() || {};
+                        callback(Object.values(data).sort((a, b) => b.created - a.created));
+                    }),
+                    renameFile: (id, name) => update(dbRef(db, `${ROOT}/files/${id}`), { name }),
+                    setColor: (id, color) => update(dbRef(db, `${ROOT}/files/${id}`), { color: color || null }),
+                    moveFile: (id, folder) => update(dbRef(db, `${ROOT}/files/${id}`), { folder }),
+                    deleteFile: async (record) => {
+                        if (!record || !record.id) return;
+                        await remove(dbRef(db, `${ROOT}/files/${record.id}`));
+                    }
+                };
+                
+                const sectionsEl = document.getElementById("sections");
+                const newHeaderEl = document.getElementById("new-header");
+                const SECTIONS = `${ROOT}/sections`;
+                const els = {};
+                let sectionsData = {};
+                let filesData = [];
+                
+                const emptyEl = document.createElement("div");
+                emptyEl.className = "empty";
+                emptyEl.textContent = "No headers yet. Add one below.";
+                sectionsEl.appendChild(emptyEl);
+                
+                const viewer = document.createElement("div");
+                viewer.className = "viewer";
+                viewer.hidden = true;
+                viewer.innerHTML = `<button type="button" class="viewer-close" aria-label="Close">Close</button><img class="viewer-img" alt="">`;
+                document.body.appendChild(viewer);
+                const viewerImg = viewer.querySelector(".viewer-img");
+                
+                function closeViewer() {
+                    viewer.hidden = true;
+                    viewerImg.removeAttribute("src");
+                }
+                viewer.addEventListener("click", (e) => { if (e.target !== viewerImg) closeViewer(); });
+                document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !viewer.hidden) closeViewer(); });
+                
+                function openViewer(f) {
+                    const imgExt = /\.(jpe?g|png|gif|webp|svg|avif|bmp)(\?|$)/i;
+                    const isImg = (f.type || "").startsWith("image/") || imgExt.test(f.url || "") || imgExt.test(f.name || "");
+                    if (!isImg) { window.open(f.url, "_blank", "noopener"); return; }
+                    viewerImg.src = f.url;
+                    viewerImg.alt = f.name || "";
+                    viewer.hidden = false;
+                }
+                
+                function fmtSize(n) {
+                    if (n < 1024) return `${n} B`;
+                    if (n < 1048576) return `${(n / 1024).toFixed(1)} KB`;
+                    return `${(n / 1048576).toFixed(1)} MB`;
+                }
+                
+                async function downloadFile(f) {
+                    var handle = null;
+                    if (window.showSaveFilePicker) {
+                        try {
+                            handle = await window.showSaveFilePicker({ suggestedName: f.name || "file" });
+                        } catch (err) {
+                            if (err && err.name === "AbortError") return;
+                            handle = null;
+                        }
+                    }
+                    try {
+                        var res = await fetch(f.url);
+                        var blob = await res.blob();
+                        if (handle) {
+                            var writable = await handle.createWritable();
+                            await writable.write(blob);
+                            await writable.close();
+                            return;
+                        }
+                        var objUrl = URL.createObjectURL(blob);
+                        var link = document.createElement("a");
+                        link.href = objUrl;
+                        link.download = f.name || "file";
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
+                        setTimeout(function () { URL.revokeObjectURL(objUrl); }, 1000);
+                    } catch (err) {
+                        console.error(err);
+                        window.open(f.url, "_blank", "noopener");
+                    }
+                }
+                
+                function cleanHtml(html) {
+                    var tpl = document.createElement("template");
+                    tpl.innerHTML = html || "";
+                    var wrap = document.createElement("div");
+                    var walk = function (node, out) {
+                        node.childNodes.forEach(function (n) {
+                            if (n.nodeType === 3) {
+                                out.appendChild(document.createTextNode(n.nodeValue));
+                            } else if (n.nodeType === 1) {
+                                var tag = n.tagName;
+                                var target = out;
+                                if (tag === "BR") {
+                                    var pt = n.parentNode ? n.parentNode.tagName : "";
+                                    if ((pt === "DIV" || pt === "P") && n.parentNode.childNodes.length === 1) { return; }
+                                    out.appendChild(document.createElement("br"));
+                                    return;
+                                }
+                                if ((tag === "SPAN" || tag === "FONT") && (/74,\s*222,\s*128/.test((n.style && n.style.color) || "") || (n.getAttribute("color") || "").toLowerCase() === "#4ade80")) {
+                                    target = document.createElement("span");
+                                    target.className = "g";
+                                    out.appendChild(target);
+                                } else if ((tag === "DIV" || tag === "P") && out.lastChild) {
+                                    out.appendChild(document.createElement("br"));
+                                }
+                                walk(n, target);
+                            }
+                        });
+                    };
+                    walk(tpl.content, wrap);
+                    return wrap.innerHTML;
+                }
+                
+                function detailsPayload(el) {
+                    var txt = (el.innerText || "").replace(/\u00a0/g, " ");
+                    if (!txt.trim()) { return { details: "", detailsHtml: "" }; }
+                    return { details: txt, detailsHtml: cleanHtml(el.innerHTML) };
+                }
+                
+                function buildSection(id) {
+                    const box = document.createElement("section");
+                    box.className = "section";
+                    box.innerHTML = `
+                        <div class="section-head">
+                            <div class="cell c-title"><input class="s-title" type="text" aria-label="Header">
+                                <button type="button" class="s-col" data-f="title" title="Text color: green / red / none" aria-label="Text color"></button></div>
+                            <button type="button" class="s-del" title="Delete header" aria-label="Delete header">Delete</button>
+                        </div>
+                        <div class="cell c-details"><div class="s-details" tabindex="0" contenteditable="true" role="textbox" data-ph="Write details here" aria-label="Details"></div>
+                            <button type="button" class="s-col" data-f="details" title="Text color: green / red / none" aria-label="Text color"></button></div>
+                        <div class="cell c-email"><input class="s-email" type="email" placeholder="Email" aria-label="Email">
+                            <button type="button" class="s-col" data-f="email" title="Text color: green / red / none" aria-label="Text color"></button></div>
+                        <div class="cell c-mobile"><input class="s-mobile" type="tel" placeholder="Mobile number" aria-label="Mobile number">
+                            <button type="button" class="s-col" data-f="mobile" title="Text color: green / red / none" aria-label="Text color"></button></div>
+                        <div class="soft"><div class="soft-h"><span>Soft copy</span><button type="button" class="s-add-file" title="Add files" aria-label="Add files">Add files</button></div><div class="files"></div><button type="button" class="s-edit" title="Edit" aria-label="Edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="s-col" data-f="soft" title="Text color: green / red" aria-label="Text color"></button></div>
+                        <button type="button" class="s-hard" aria-pressed="false" title="Hard copy (on / off)" aria-label="Hard copy">Hard copy</button>
+                        <div class="file-actions"><span class="s-status"></span></div>
+                        <input class="s-picker" type="file" multiple hidden>`;
+                    const r = {
+                        box,
+                        title: box.querySelector(".s-title"),
+                        details: box.querySelector(".s-details"),
+                        email: box.querySelector(".s-email"),
+                        mobile: box.querySelector(".s-mobile"),
+                        hard: box.querySelector(".s-hard"),
+                        soft: box.querySelector(".soft"),
+                        dots: box.querySelectorAll(".s-col"),
+                        files: box.querySelector(".files"),
+                        status: box.querySelector(".s-status"),
+                        picker: box.querySelector(".s-picker")
+                    };
+                    const secRef = dbRef(db, `${SECTIONS}/${id}`);
+                    let timer = null;
+                    let gone = false;
+                    const saveDetails = () => {
+                        clearTimeout(timer);
+                        if (gone) return;
+                        update(secRef, detailsPayload(r.details)).catch(console.error);
+                    };
+                    r.title.addEventListener("change", () => {
+                        const t = r.title.value.trim();
+                        if (t) { update(secRef, { title: t }).catch(console.error); }
+                        else { r.title.value = (sectionsData[id] && sectionsData[id].title) || ""; }
+                    });
+                    r.details.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(saveDetails, 500); });
+                    r.details.addEventListener("blur", saveDetails);
+                    r.details.addEventListener("input", () => { if (!r.details.textContent) { r.details.innerHTML = ""; } });
+                    r.details.addEventListener("paste", (e) => { e.preventDefault(); var pasted = (e.clipboardData || window.clipboardData).getData("text/plain"); document.execCommand("insertText", false, pasted); });
+                    r.dots.forEach((b) => {
+                        b.addEventListener("click", () => {
+                            var cur = (sectionsData[id] && sectionsData[id].colors && sectionsData[id].colors[b.dataset.f]) || "";
+                            update(secRef, { ["colors/" + b.dataset.f]: (cur === "g" ? "r" : "g") }).catch(console.error);
+                        });
+                    });
+                    r.email.addEventListener("change", () => { if (!gone) update(secRef, { email: r.email.value.trim() }).catch(console.error); });
+                    r.mobile.addEventListener("change", () => { if (!gone) update(secRef, { mobile: r.mobile.value.trim() }).catch(console.error); });
+                    r.hard.addEventListener("click", () => { if (gone) return; update(secRef, { hardCopy: !(sectionsData[id] && sectionsData[id].hardCopy) }).catch(console.error); });
+                    box.querySelector(".s-add-file").addEventListener("click", () => r.picker.click());
+                    box.querySelector(".s-edit").addEventListener("click", () => { box.classList.toggle("editing"); });
+                    r.picker.addEventListener("change", async () => {
+                        const list = Array.from(r.picker.files);
+                        r.picker.value = "";
+                        let failed = "";
+                        for (const f of list) {
+                            try {
+                                await window.fileSync.uploadFile(f, id, (p) => { r.status.textContent = `Uploading ${f.name} ${Math.round(p * 100)}%`; });
+                            } catch (err) {
+                                console.error(err);
+                                failed = f.name;
+                            }
+                        }
+                        r.status.textContent = failed ? `Upload failed: ${failed}` : "";
+                    });
+                    const delBtn = box.querySelector(".s-del");
+                    delBtn.addEventListener("click", async () => {
+                        gone = true;
+                        clearTimeout(timer);
+                        try {
+                            const mine = filesData.filter((f) => f.folder === id);
+                            for (const f of mine) { await window.fileSync.deleteFile(f); }
+                            await remove(secRef);
+                        } catch (err) {
+                            gone = false;
+                            delBtn.textContent = "Delete";
+                            delBtn.classList.remove("armed");
+                            r.status.textContent = "Delete failed. Try again.";
+                            console.error(err);
+                        }
+                    });
+                    return r;
+                }
+                
+                function renderFiles(r, id) {
+                    r.files.textContent = "";
+                    filesData.filter((f) => f.folder === id).sort((x, y) => (x.created || 0) - (y.created || 0)).forEach((f, fi) => {
+                        const row = document.createElement("div");
+                        row.className = "file";
+                        const a = document.createElement("a");
+                        a.href = f.url;
+                        a.target = "_blank";
+                        a.rel = "noopener";
+                        a.addEventListener("click", (e) => { e.preventDefault(); openViewer(f); });
+                        a.textContent = String(fi + 1);
+                        var dot = document.createElement("button");
+                        dot.type = "button";
+                        dot.className = "s-col";
+                        dot.title = "Text color: green / red / none";
+                        dot.setAttribute("aria-label", "Text color");
+                        dot.dataset.c = f.color || "r";
+                        a.dataset.c = f.color || "r";
+                        dot.addEventListener("click", () => { window.fileSync.setColor(f.id, f.color === "g" ? "r" : "g").catch(console.error); });
+                        const small = document.createElement("small");
+                        small.textContent = fmtSize(f.size || 0);
+                        const del = document.createElement("button");
+                        del.type = "button";
+                        del.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="M6 6l12 12"/></svg>`;
+                        del.title = "Remove";
+                        del.setAttribute("aria-label", "Remove");
+                        del.className = "icon-btn";
+                        del.addEventListener("click", async () => {
+                            try { await window.fileSync.deleteFile(f); }
+                            catch (err) { console.error(err); r.status.textContent = `Could not remove ${f.name}`; }
+                        });
+                        const view = document.createElement("button");
+                        view.type = "button";
+                        view.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
+                        view.title = "Download";
+                        view.setAttribute("aria-label", "Download");
+                        view.className = "icon-btn";
+                        view.addEventListener("click", () => downloadFile(f));
+                        const ren = document.createElement("button");
+                        ren.type = "button";
+                        ren.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+                        ren.title = "Rename";
+                        ren.setAttribute("aria-label", "Rename");
+                        ren.className = "icon-btn";
+                        ren.addEventListener("click", () => {
+                            const inp = document.createElement("input");
+                            inp.type = "text";
+                            inp.value = f.name;
+                            inp.className = "file-rename";
+                            inp.setAttribute("aria-label", "File name");
+                            a.replaceWith(inp);
+                            inp.focus();
+                            inp.select();
+                            let done = false;
+                            const finish = async (save) => {
+                                if (done) return;
+                                done = true;
+                                const nm = inp.value.trim();
+                                if (save && nm && nm !== f.name) {
+                                    try { await window.fileSync.renameFile(f.id, nm); }
+                                    catch (err) { console.error(err); r.status.textContent = `Could not rename ${f.name}`; }
+                                }
+                                inp.replaceWith(a);
+                            };
+                            inp.addEventListener("keydown", (e) => {
+                                if (e.key === "Enter") finish(true);
+                                if (e.key === "Escape") finish(false);
+                            });
+                            inp.addEventListener("blur", () => finish(true));
+                        });
+                        row.append(a, dot, small, ren, view, del);
+                        r.files.appendChild(row);
+                    });
+                }
+                
+                function render() {
+                    const ids = Object.keys(sectionsData).sort((a, b) => (sectionsData[a].created || 0) - (sectionsData[b].created || 0));
+                    Object.keys(els).forEach((id) => {
+                        if (!sectionsData[id]) { els[id].box.remove(); delete els[id]; }
+                    });
+                    emptyEl.hidden = ids.length > 0;
+                    ids.forEach((id) => {
+                        if (!els[id]) { els[id] = buildSection(id); sectionsEl.appendChild(els[id].box); }
+                        const r = els[id];
+                        const s = sectionsData[id];
+                        if (document.activeElement !== r.title) r.title.value = s.title || "";
+                        if (document.activeElement !== r.details) {
+                            if (s.detailsHtml != null) { r.details.innerHTML = cleanHtml(s.detailsHtml); }
+                            else { r.details.textContent = s.details || ""; }
+                        }
+                        if (document.activeElement !== r.email) r.email.value = s.email || "";
+                        var nLines = (s.details || "").split("\n").filter(function (x) { return x.trim(); }).length;
+                        if (nLines > 1) { r.details.parentNode.dataset.more = "+" + (nLines - 1); } else { delete r.details.parentNode.dataset.more; }
+                        if (document.activeElement !== r.mobile) r.mobile.value = s.mobile || "";
+                        r.box.classList.toggle("locked", !!s.locked);
+                        [r.title, r.email, r.mobile].forEach((x) => { x.readOnly = false; });
+                        r.details.contentEditable = "true";
+                        r.dots.forEach((d) => { var c = (s.colors && s.colors[d.dataset.f]) || "r"; d.dataset.c = c; r[d.dataset.f].dataset.c = c; });
+                        r.hard.classList.toggle("on", !!s.hardCopy);
+                        r.hard.setAttribute("aria-pressed", s.hardCopy ? "true" : "false");
+                        r.hard.disabled = false;
+                        renderFiles(r, id);
+                    });
+                }
+                
+                async function addHeader() {
+                    const title = newHeaderEl.value.trim();
+                    if (!title) return;
+                    newHeaderEl.value = "";
+                    try {
+                        await set(push(dbRef(db, SECTIONS)), { title, details: "", created: Date.now() });
+                    } catch (err) {
+                        console.error(err);
+                        newHeaderEl.value = title;
+                    }
+                }
+                document.getElementById("add-header").addEventListener("click", addHeader);
+                document.getElementById("del-mode").addEventListener("click", function () { var on = document.getElementById("app").classList.toggle("del-mode"); this.setAttribute("aria-pressed", on ? "true" : "false"); });
+                newHeaderEl.addEventListener("keydown", (e) => { if (e.key === "Enter") addHeader(); });
+                
+                onValue(dbRef(db, SECTIONS), (snap) => { sectionsData = snap.val() || {}; render(); });
+                window.fileSync.listenFiles((list) => { filesData = list; render(); });
+                <\/script>
+                </body>
+                </html>
+                </script>
         <div class="bottom-controls-wrapper" id="size-ctrls-bottom" style="display:flex; gap:5px;">
         <button class="ctrl-btn btn-wide" onclick="changeSize('rows', 1)">+</button>
         <button class="ctrl-btn btn-wide" onclick="changeSize('rows', -1)">-</button>
@@ -188,6 +774,19 @@
                 });
 
         window.toggleLock = () => set(ref(db, `grids/${GRID_ID}/config/locked`), !lockedState);
+        
+                window.toggleOrganiser = () => {
+                    var view = document.getElementById('organiser-view');
+                    var frame = document.getElementById('organiser-frame');
+                    var btn = document.getElementById('toggle-organiser');
+                    var show = view.style.display === 'none';
+                    if (show && !frame.hasAttribute('srcdoc')) {
+                        frame.srcdoc = document.getElementById('organiser-src').textContent.split('<\\/script>').join('</scr' + 'ipt>');
+                    }
+                    view.style.display = show ? 'block' : 'none';
+                    btn.innerText = show ? 'Grid' : 'Organiser';
+                    btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+                };
         
                 window.toggleLastRows = () => {
                     var startRow = Math.max(0, currentRows - 2);
