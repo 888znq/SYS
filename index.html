@@ -4943,10 +4943,10 @@
 
         window.toggleLock = () => set(ref(db, `grids/${GRID_ID}/config/locked`), !lockedState);
         
-                window.toggleView = (name) => {
+                function applyView(name) {
                                                     var labels = { organiser: 'Organiser', mission: 'Mission', limits: 'No Limits', thn: 'THN', ptt: 'PTT' };
                                                     var target = document.getElementById(`${name}-view`);
-                                                    var show = !!target && target.style.display === 'none';
+                                                    var show = !!target;
                                                     document.getElementById('toggle-grid').setAttribute('aria-pressed', show ? 'false' : 'true');
                                     Object.keys(labels).forEach((key) => {
                                         var view = document.getElementById(`${key}-view`);
@@ -4968,7 +4968,14 @@
                 if (!document.getElementById('toggle-ptt')) {
                                     document.getElementById('view-bar').insertAdjacentHTML('beforeend', '<button class="ctrl-btn" id="toggle-ptt" onclick="toggleView(\'ptt\')" aria-pressed="false" style="padding:6px 10px;border-radius:20px;">PTT</button>');
                                 }
-                                window.toggleLastRows = () => {
+                                var activeViewRef = ref(db, `grids/${GRID_ID}/activeView`);
+                                        window.toggleView = (name) => {
+                                            applyView(name);
+                                            set(activeViewRef, name).catch((error) => console.error("View save failed:", error));
+                                        };
+                                        onValue(activeViewRef, (snap) => { applyView(snap.val() || 'grid'); });
+                                
+                                        window.toggleLastRows = () => {
                     var startRow = Math.max(0, currentRows - 2);
                     var dataRef = ref(db, `grids/${GRID_ID}/data`);
                     onValue(dataRef, (snap) => {
