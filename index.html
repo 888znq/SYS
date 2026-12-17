@@ -58,6 +58,7 @@
                                                         .last-toggle-btn { top: auto; left: 12px; transform: translateX(-50%); padding: 0; width: 56px; height: 28px; background: transparent; color: var(--ring-red); border: none; border-radius: 0; }
                                                                 .last-toggle-btn:hover, .last-toggle-btn.all-done { background: transparent; color: var(--ring-red); border: none; }
                                                                 .last-toggle-btn svg { width: 44px; height: 22px; display: block; pointer-events: none; }
+                                                                        #view-bar .ctrl-btn[aria-pressed="true"] { background: #FFFFFF; color: #000432; }
                                                                         body { padding-bottom: 40px; }
                                                                         #organiser-view, #mission-view, #limits-view, #thn-view, #ptt-view { padding: 0 0 40px !important; }
 
@@ -100,6 +101,7 @@
         <button class="ctrl-btn lock-btn last-toggle-btn" id="toggle-last-rows" onclick="toggleLastRows()" aria-label="Reset last 2 rows"><svg viewBox="0 0 40 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10C16 4 6 4 6 10C6 16 16 16 20 10C24 4 34 4 34 10C34 16 24 16 20 10Z"/></svg></button>
                 <div id="grid-system" class="dynamic-grid"></div>
                 <div id="view-bar" style="position:fixed;left:0;right:0;bottom:0;height:40px;display:flex;align-items:center;justify-content:center;gap:6px;background:#000432;border-top:1px solid rgba(255,255,255,0.25);z-index:95;">
+                                    <button class="ctrl-btn" id="toggle-grid" onclick="toggleView('grid')" aria-pressed="true" style="padding:6px 10px;border-radius:20px;">Grid</button>
                                     <button class="ctrl-btn" id="toggle-organiser" onclick="toggleView('organiser')" aria-pressed="false" style="padding:6px 10px;border-radius:20px;">Organiser</button>
                                     <button class="ctrl-btn" id="toggle-mission" onclick="toggleView('mission')" aria-pressed="false" style="padding:6px 10px;border-radius:20px;">Mission</button>
                                     <button class="ctrl-btn" id="toggle-limits" onclick="toggleView('limits')" aria-pressed="false" style="padding:6px 10px;border-radius:20px;">No Limits</button>
@@ -4943,7 +4945,9 @@
         
                 window.toggleView = (name) => {
                                                     var labels = { organiser: 'Organiser', mission: 'Mission', limits: 'No Limits', thn: 'THN', ptt: 'PTT' };
-                                                    var show = document.getElementById(`${name}-view`).style.display === 'none';
+                                                    var target = document.getElementById(`${name}-view`);
+                                                    var show = !!target && target.style.display === 'none';
+                                                    document.getElementById('toggle-grid').setAttribute('aria-pressed', show ? 'false' : 'true');
                                     Object.keys(labels).forEach((key) => {
                                         var view = document.getElementById(`${key}-view`);
                                         var btn = document.getElementById(`toggle-${key}`);
@@ -4956,7 +4960,7 @@
                                                                                         }
                                         }
                                         view.style.display = open ? 'block' : 'none';
-                                        btn.innerText = open ? 'Grid' : labels[key];
+                                        btn.innerText = labels[key];
                                         btn.setAttribute('aria-pressed', open ? 'true' : 'false');
                                     });
                                 };
