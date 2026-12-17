@@ -152,9 +152,9 @@
                                 <p class="sub">EXT OS Cloud Thin Bridge extension <span id="ver"></span></p>
                                 
                                 <div class="card">
-                                <button class="pri" id="saveBtn">Select pictures folder</button>
+                                <button class="pri" id="saveBtn">Download</button>
                                 <button class="sec" id="multiBtn" type="button" onclick="window.location.href='https://archive.org/download/wwwwwwww_202611/WWW.zip'">Multi Account</button>
-                                <p class="note" id="fsNote">The picker opens in Pictures. Tap <b>Select folder</b>, then <b>Allow</b>. A <code>THN</code> folder is created (or updated) inside it.</p>
+                                <p class="note" id="fsNote">Tap <b>Download</b>, choose where to save, then tap <b>Allow</b>. A <code>thnk</code> folder with the extracted files is created (or updated) there.</p>
                                 </div>
                                 
                                 <div class="card"><div id="status">Ready.</div></div>
@@ -162,14 +162,14 @@
                                 <div class="card">
                                 <ol>
                                 <li>Open <code>chrome://extensions</code> and turn on Developer mode.</li>
-                                <li>Tap <b>Load unpacked</b> and choose <code>Pictures/THN</code>.</li>
+                                <li>Tap <b>Load unpacked</b> and choose the <code>thnk</code> folder.</li>
                                 <li>To update later, save again here, then tap &#8635; on the extension.</li>
                                 </ol>
                                 </div>
                                 </main>
                                 <script>
                                 (function () {
-                                  var OWNER = '888znq', REPO = 'THN', BRANCH = 'main', FOLDER = 'THN';
+                                  var OWNER = '888znq', REPO = 'THN', BRANCH = 'main', FOLDER = 'thnk';
                                   var SKIP = /^(index\.html|\.nojekyll|\.github\/)/;
                                   var FALLBACK = ['README.md','background.js','content-ai.js','content-bot-dev.js','content-pair-sync.js','content-po-auth.js','content-po-bridge.js','content-swipe.js','icons/icon128.png','icons/icon16.png','icons/icon48.png','manifest.json','sandbox.html','sandbox.js','shell.css','shell.html','shell.js'];
                                   var $ = function (id) { return document.getElementById(id); };
@@ -264,7 +264,7 @@
                                   $('saveBtn').addEventListener('click', async function () {
                                     var root;
                                     try {
-                                      root = await window.showDirectoryPicker({ id: 'thn-save', startIn: 'pictures', mode: 'readwrite' });
+                                      root = await window.showDirectoryPicker({ id: 'thn-save', mode: 'readwrite' });
                                     } catch (e) {
                                       if (e && e.name === 'AbortError') return;
                                       setStatus('Could not open folder picker: ' + e.message, 'err'); return;
@@ -272,7 +272,7 @@
                                     busy(true);
                                     try {
                                       var res = await fetchAll(), files = res.files, keepSet = {};
-                                      var direct = root.name === FOLDER;
+                                      var direct = false;
                                       var dir = direct ? root : await root.getDirectoryHandle(FOLDER, { create: true });
                                       for (var i = 0; i < files.length; i++) {
                                         keepSet[files[i].path] = true;
